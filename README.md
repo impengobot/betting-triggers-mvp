@@ -18,6 +18,7 @@ chmod +x scripts/start.sh
 ## Links
 - App: http://localhost:3000
 - API docs: http://localhost:8000/docs
+- Permanent deploy guide: `RAILWAY_DEPLOY.md`
 
 ## Recommended odds provider setup (The Odds API)
 Website: **https://the-odds-api.com/**
