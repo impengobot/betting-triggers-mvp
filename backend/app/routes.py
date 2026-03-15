@@ -4,6 +4,7 @@ from .engine import evaluate
 from .priors import SEED_PRIORS
 from .odds_service import fetch_odds, preferred_snapshot
 from .settings import get_settings
+from .alerting import send_telegram_alert
 
 router = APIRouter()
 
@@ -67,3 +68,9 @@ def odds_preferred(preferred_book: str | None = Query(default=None)):
         return preferred_snapshot(snapshot["events"], preferred_book=preferred_book)
     except Exception as e:
         raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.post("/alerts/test")
+def alerts_test():
+    ok = send_telegram_alert("✅ Betting Triggers MVP test alert is working.")
+    return {"sent": ok}

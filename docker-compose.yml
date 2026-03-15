@@ -23,6 +23,17 @@ services:
     depends_on:
       - api
 
+  poller:
+    image: python:3.11-slim
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+    env_file:
+      - .env
+    command: bash -lc "pip install -r requirements.txt && python -m app.poller"
+    depends_on:
+      - api
+
   postgres:
     image: postgres:16
     environment:
