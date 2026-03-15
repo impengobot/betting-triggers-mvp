@@ -1,7 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Query, HTTPException
 from .models import TeamStats, GameState, OddsSnapshot
 from .engine import evaluate
 from .priors import SEED_PRIORS
+from .odds_service import fetch_odds, preferred_snapshot
+from .settings import get_settings
 
 router = APIRouter()
 
@@ -9,6 +11,17 @@ router = APIRouter()
 @router.get("/health")
 def health():
     return {"ok": True}
+
+
+@router.get("/config")
+def config():
+    s = get_settings()
+    return {
+        "odds_provider": s["odds_provider"],
+        "odds_sport_key": s["odds_sport_key"],
+        "preferred_book": s["preferred_book"],
+        "has_api_key": bool(s["odds_api_key"]),
+    }
 
 
 @router.get("/priors")
@@ -37,3 +50,20 @@ def eval_trigger(payload: dict):
     home_stats = TeamStats(**payload["home_stats"])
     away_stats = TeamStats(**payload["away_stats"])
     return evaluate(game, odds, home_stats, away_stats)
+
+
+@router.get("/odds/fetch")
+def odds_fetch():
+    try:
+        return fetch_odds()
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@router.get("/odds/preferred")
+def odds_preferred(preferred_book: str | None = Query(default=None)):
+    try:
+        snapshot = fetch_odds()
+        return preferred_snapshot(snapshot["events"], preferred_book=preferred_book)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
