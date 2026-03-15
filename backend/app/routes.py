@@ -2,9 +2,9 @@ from fastapi import APIRouter, Query, HTTPException
 from .models import TeamStats, GameState, OddsSnapshot
 from .engine import evaluate
 from .priors import SEED_PRIORS
-from .odds_service import fetch_odds, preferred_snapshot
+from .odds_service import fetch_odds, preferred_snapshot, live_summary
 from .settings import get_settings
-from .alerting import send_telegram_alert
+from .alerting import send_telegram_alert, get_alert_history
 
 router = APIRouter()
 
@@ -74,3 +74,18 @@ def odds_preferred(preferred_book: str | None = Query(default=None)):
 def alerts_test():
     ok = send_telegram_alert("✅ Betting Triggers MVP test alert is working.")
     return {"sent": ok}
+
+
+@router.get("/alerts/history")
+def alerts_history(limit: int = Query(default=50, ge=1, le=200)):
+    items = get_alert_history()
+    return {"count": len(items[-limit:]), "items": items[-limit:]}
+
+
+@router.get("/odds/live-summary")
+def odds_live_summary(preferred_book: str | None = Query(default=None)):
+    try:
+        snapshot = fetch_odds()
+        return live_summary(snapshot["events"], preferred_book=preferred_book)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))

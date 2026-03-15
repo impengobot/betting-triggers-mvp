@@ -20,8 +20,11 @@ chmod +x scripts/start.sh
 - API docs: http://localhost:8000/docs
 
 ## Recommended odds provider setup (The Odds API)
-1. Create account and get API key.
-2. Update `.env`:
+Website: **https://the-odds-api.com/**
+
+1. Go to https://the-odds-api.com/ and create an account.
+2. Copy your API key from dashboard.
+3. Update `.env`:
 ```bash
 ODDS_PROVIDER=theoddsapi
 ODDS_API_KEY=your_real_key
@@ -32,27 +35,30 @@ PREFERRED_BOOK=draftkings
 POLL_SECONDS=20
 ALERT_MIN_MOVE=1.5
 ```
-3. Restart services:
+4. Restart services:
 ```bash
 docker compose down
 docker compose up -d
 ```
-4. Validate:
-- `GET /config` → key/provider status
+5. Validate:
+- `GET /config` → key/provider status (`has_api_key: true`)
 - `GET /odds/fetch` → normalized provider odds
 - `GET /odds/preferred` → DraftKings-preferred selection (fallback if unavailable)
+- `GET /odds/live-summary` → simplified game list for app selector
 
 ## Telegram alert setup
-1. Put bot credentials in `.env`:
+1. Create a bot with **@BotFather** on Telegram (`/newbot`) and copy bot token.
+2. Get your chat id (for your DM, your id is `7081502550`).
+3. Put bot credentials in `.env`:
 ```bash
 TELEGRAM_BOT_TOKEN=123456:ABCDEF...
 TELEGRAM_CHAT_ID=7081502550
 ```
-2. Restart `api` + `poller`:
+4. Restart `api` + `poller`:
 ```bash
 docker compose restart api poller
 ```
-3. Send test alert:
+5. Send test alert:
 ```bash
 curl -X POST http://localhost:8000/alerts/test
 ```
